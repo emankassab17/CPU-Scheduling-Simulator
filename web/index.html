@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nucleus Scheduler - Advanced Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230B0F1A' stroke='%233B82F6' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2334D399'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ Header ============ -->
+  <header class="app-header">
+    <div class="brand">
+      <h1>Nucleus Scheduler - Advanced Command Center</h1>
+      <span class="live-pill" id="livePill" title="Connection to the Java engine">
+        <span class="dot"></span><span id="liveText">LIVE ENGINE</span>
+      </span>
+    </div>
+    <div class="header-meta">
+      <span class="meta-chip mono" id="metaAlgo">RR · q=5</span>
+      <span class="meta-chip mono" id="metaTime">t = 0</span>
+      <span class="meta-chip mono" id="metaStep">step 0 / 0</span>
+    </div>
+  </header>
+
+  <!-- ============ Top Command Bar ============ -->
+  <section class="panel command-bar">
+    <div class="panel-title">Top Command Bar</div>
+
+    <div class="cmd-row cmd-row-main">
+
+      <div class="cmd-group algo-group">
+        <span class="cmd-label">Algorithm:</span>
+        <div class="segmented" id="algoPills">
+          <button class="seg-pill unsupported" data-algo="FCFS" title="FCFS is not implemented in Scheduler.java">FCFS</button>
+          <button class="seg-pill unsupported" data-algo="SJF" title="SJF is not implemented in Scheduler.java">SJF</button>
+          <button class="seg-pill unsupported" data-algo="SRTF" title="SRTF is not implemented in Scheduler.java">SRTF</button>
+          <div class="select-wrap active-select">
+            <select id="algoSelect" aria-label="Algorithm">
+              <option value="RR" selected>Round Robin</option>
+              <option value="FCFS">FCFS (not in backend)</option>
+              <option value="SJF">SJF (not in backend)</option>
+              <option value="SRTF">SRTF (not in backend)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-group quantum-group">
+        <span class="cmd-label">Time Quantum:</span>
+        <div class="quantum-controls">
+          <input type="range" class="neon-range" id="quantumSlider" min="1" max="50" value="5" aria-label="Time quantum">
+          <button class="icon-btn" id="qMinus" title="Decrease quantum" aria-label="Decrease quantum">&minus;</button>
+          <span class="value-pill mono" id="quantumPill">5ms</span>
+          <button class="icon-btn" id="qPlus" title="Increase quantum" aria-label="Increase quantum">+</button>
+        </div>
+      </div>
+
+      <div class="cmd-group action-group">
+        <button class="btn" id="compareBtn" title="Run the Java Round Robin scheduler with several quanta and compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>
+          Compare
+        </button>
+        <div class="dropdown">
+          <button class="btn" id="exportBtn" aria-haspopup="true" aria-expanded="false">Export Report</button>
+          <div class="menu" id="exportMenu" role="menu">
+            <button data-export="csv" role="menuitem"><span class="menu-ico">CSV</span><span>Spreadsheet (.csv)<small>Processes, averages and Gantt segments</small></span></button>
+            <button data-export="json" role="menuitem"><span class="menu-ico">{ }</span><span>Raw data (.json)<small>Full engine state snapshot</small></span></button>
+            <button data-export="print" role="menuitem"><span class="menu-ico">PDF</span><span>Printable report<small>Opens a print-ready page</small></span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-group theme-group">
+        <div class="theme-top">
+          <span class="cmd-label">Theme</span>
+          <label class="switch" title="Dark / Light">
+            <input type="checkbox" id="themeToggle" checked>
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="select-wrap small">
+          <select id="themeSelect" aria-label="Theme">
+            <option value="dark">Obsidian Dark</option>
+            <option value="light">Clean Light</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmd-divider"></div>
+
+    <div class="cmd-row cmd-row-sim">
+      <div class="cmd-group inline">
+        <span class="cmd-label">New Process</span>
+        <label class="field"><span>Arrival</span><input type="number" id="arrivalInput" min="0" step="1" placeholder="0" inputmode="numeric"></label>
+        <label class="field"><span>Burst</span><input type="number" id="burstInput" min="1" step="1" placeholder="5" inputmode="numeric"></label>
+        <button class="btn btn-primary" id="addBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add Process
+        </button>
+      </div>
+
+      <span class="vsep"></span>
+
+      <div class="cmd-group inline">
+        <button class="btn btn-success" id="startBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>
+          Start Simulation
+        </button>
+        <button class="btn" id="nextBtn" title="Next Step (→)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l9-7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg>
+          Next Step
+        </button>
+        <button class="btn" id="autoBtn" title="Step automatically">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          <span id="autoLabel">Auto Play</span>
+        </button>
+        <button class="btn" id="runBtn" title="Run until all processes complete">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5v14l8-7zM12 5v14l8-7z"/></svg>
+          Run to End
+        </button>
+        <button class="btn" id="resetBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          Reset
+        </button>
+      </div>
+
+      <span class="vsep"></span>
+
+      <div class="cmd-group inline">
+        <button class="btn btn-ghost-danger" id="removeBtn" title="Select a row in Scheduling Results, then remove it">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+          Remove Selected
+        </button>
+        <button class="btn btn-ghost-danger" id="clearBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          Clear All
+        </button>
+      </div>
+
+      <div class="status-line mono" id="statusLine"><span class="status-dot"></span><span id="statusText">Connecting to the Java engine...</span></div>
+    </div>
+  </section>
+
+  <!-- ============ Workspace ============ -->
+  <main class="workspace">
+
+    <div class="main-col">
+
+      <!-- KPI -->
+      <section class="panel kpi-panel">
+        <div class="panel-title">KPI Telemetry Cards</div>
+        <div class="kpi-row">
+          <div class="kpi" title="Average waiting time of completed processes">
+            <span class="kpi-label">Avg. Waiting Time:</span>
+            <span class="kpi-value green mono" id="kpiWait">&mdash;</span>
+            <svg class="spark" id="sparkWait" aria-hidden="true"></svg>
+          </div>
+          <div class="kpi" title="Average turnaround time of completed processes">
+            <span class="kpi-label">Avg. Turnaround Time:</span>
+            <span class="kpi-value teal mono" id="kpiTurn">&mdash;</span>
+          </div>
+          <div class="kpi" title="Busy time / elapsed time">
+            <span class="kpi-label">CPU Utilization:</span>
+            <span class="kpi-value blue mono" id="kpiUtil">&mdash;</span>
+            <svg class="ring" viewBox="0 0 36 36" aria-hidden="true">
+              <circle class="ring-bg" cx="18" cy="18" r="14"></circle>
+              <circle class="ring-spin" cx="18" cy="18" r="16.5" pathLength="100"></circle>
+              <circle class="ring-fg" id="ringFg" cx="18" cy="18" r="14" pathLength="100" stroke-dasharray="0 100"></circle>
+            </svg>
+          </div>
+          <div class="kpi" title="Times the CPU switched from one process to a different one">
+            <span class="kpi-label">Context Switches:</span>
+            <span class="kpi-value green mono" id="kpiCtx">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gantt -->
+      <section class="panel gantt-panel">
+        <div class="panel-head">
+          <div class="panel-title">Interactive Gantt &amp; Ready Queue Visualizer</div>
+          <div class="queue-strip" id="queueStrip"></div>
+        </div>
+
+        <div class="gantt-wrap" id="ganttWrap">
+          <div class="gantt-scale mono"><span id="scaleStart">0</span><span id="scaleEnd"></span></div>
+          <div class="gantt-icons" id="ganttIcons"></div>
+          <div class="gantt-track" id="ganttTrack"></div>
+          <div class="gantt-ticks" id="ganttTicks"></div>
+          <div class="gantt-empty" id="ganttEmpty">Add a process (Arrival + Burst) to begin.</div>
+        </div>
+
+        <div class="scrubber-row">
+          <span class="scrub-label">Timeline Scrubber</span>
+          <input type="range" class="neon-range" id="scrubber" min="0" max="0" value="0" disabled aria-label="Timeline scrubber">
+          <span class="scrub-readout mono" id="scrubReadout">step 0 / 0</span>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="panel results-panel">
+        <div class="panel-head">
+          <div class="panel-title">Scheduling Results</div>
+          <div class="averages mono" id="averagesLine">Average Statistics will appear after simulation.</div>
+        </div>
+        <div class="table-wrap">
+          <table class="results">
+            <thead>
+              <tr>
+                <th>Process ID</th>
+                <th>Arrival Time</th>
+                <th>Burst Time</th>
+                <th>Remaining Time</th>
+                <th>Completion Time</th>
+                <th>Turnaround Time</th>
+                <th>Waiting Time</th>
+                <th>Response Time</th>
+                <th>Execution Trend</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <div class="table-hint">Click a row to select it, then use <b>Remove Selected</b>.</div>
+      </section>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="panel side-col" id="sidePanel">
+      <div class="side-head">
+        <div class="panel-title">Execution History &amp; Log</div>
+        <button class="collapse-btn" id="collapseBtn" aria-label="Collapse panel" title="Collapse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+      </div>
+
+      <div class="side-body">
+        <div class="select-wrap full">
+          <select id="logViewSelect" aria-label="Log view">
+            <option value="both">Command Log &amp; HistoryStack</option>
+            <option value="cmd">Command Log</option>
+            <option value="stack">HistoryStack (Java)</option>
+          </select>
+        </div>
+
+        <div class="undo-redo">
+          <button id="undoBtn" title="Undo step (Ctrl+Z)">Undo</button>
+          <span class="ur-sep">/</span>
+          <button id="redoBtn" title="Redo step (Ctrl+Y)">Redo</button>
+        </div>
+
+        <div class="log-list mono" id="logList"></div>
+
+        <div class="select-wrap full">
+          <select id="logFilter" aria-label="Filter events">
+            <option value="all">[t&ge;0] All events</option>
+            <option value="arrive">Arrivals</option>
+            <option value="run">Dispatches</option>
+            <option value="preempt">Preemptions</option>
+            <option value="done">Completions</option>
+            <option value="idle">CPU idle</option>
+          </select>
+        </div>
+
+        <div class="summary-title">Scheduling Results</div>
+        <div class="summary-grid" id="summaryGrid"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip mono" id="tooltip" role="tooltip"></div>
+
+<!-- Toasts -->
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<!-- Compare modal -->
+<div class="modal" id="compareModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="compareTitle">Compare Time Quanta</div>
+        <div class="modal-sub">Your Java backend implements Round Robin, so Compare runs <b>Scheduler.java</b> on copies of your processes with different quanta.</div>
+      </div>
+      <button class="collapse-btn" id="compareClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="compare-body" id="compareBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
