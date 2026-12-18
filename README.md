@@ -1,3 +1,4 @@
+
 # Nucleus Scheduler - Advanced Command Center
 
 Web GUI for the CPU Scheduling Simulator. The scheduling logic is the original Java code;
@@ -60,3 +61,7 @@ Options: `java -cp out Main --port=9090`, `--no-browser`, or `--swing` for the o
 | POST | /api/settings | `{"quantum":4}` / `{"algorithm":"RR"}` | |
 | POST | /api/compare | | runs Scheduler with several quanta |
 | GET | /api/ping | | heartbeat |
+=======
+# CPU-Scheduling-Simulator
+ A Java-based CPU Scheduling Simulator using Queue, Circular Queue, Stack, and Gantt Chart visualization.
+>>>>>>> 5521e4b733696e1dcd36538244b259c236260b3b
